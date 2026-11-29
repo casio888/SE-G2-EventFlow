@@ -7,8 +7,9 @@ from authentication.decorators import (
     check_if_user_authneticated,
 )
 from authentication.models import CustomUserContributer, CustomUserOrganizer
+from contribution.models import Contribution
 
-from .forms import EventForm, TimeslotFormSet
+from .forms import EventAgendaForm, EventForm, TimeslotFormSet
 from .models import Event
 
 
@@ -135,5 +136,72 @@ def event_edit(request, id):
             "form": form,
             "event": event,
             "timeslot_formset": timeslot_formset,
+        },
+    )
+
+
+@check_if_user_authneticated()
+@check_if_organizer_or_contributer(AccountType.ORGANIZER)
+def event_agenda(request, id):
+    """Assign accepted contributions to an event's timeslots."""
+    organizer = get_object_or_404(CustomUserOrganizer, pk=request.user.pk)
+    # Fails if user it not event owner
+    event = get_object_or_404(Event, pk=id, event_owner=organizer)
+    timeslots = list(event.timeslots.order_by("start", "pk"))
+    contributions = list(
+        Contribution.objects.filter(fk_event=event, accepted=True)
+        .select_related("fk_contributor")
+        .order_by("fk_contributor__username", "pk")
+    )
+    form = EventAgendaForm(
+        request.POST if request.method == "POST" else None,
+        contributions=contributions,
+        timeslots=event.timeslots.order_by("start", "pk"),
+    )
+
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            for contribution in contributions:
+                contribution.fk_assigned_timeslot = form.cleaned_data[
+                    f"timeslot_{contribution.pk}"
+                ]
+                contribution.save(update_fields=["fk_assigned_timeslot"])
+        return redirect("event_agenda", id=event.pk)
+
+    timeslot_lookup = {str(timeslot.pk): timeslot for timeslot in timeslots}
+    assigned_by_timeslot = {timeslot.pk: [] for timeslot in timeslots}
+    contribution_rows = []
+    for contribution in contributions:
+        field = form[f"timeslot_{contribution.pk}"]
+        timeslot = timeslot_lookup.get(str(field.value() or ""))
+        if timeslot is not None:
+            assigned_by_timeslot[timeslot.pk].append(contribution)
+        contribution_rows.append(
+            {
+                "contribution": contribution,
+                "field": field,
+                "timeslot_label": (
+                    f"{timeslot.start:%H:%M}–{timeslot.end:%H:%M}"
+                    if timeslot is not None
+                    else ""
+                ),
+            }
+        )
+
+    agenda_timeslots = [
+        {
+            "timeslot": timeslot,
+            "assigned_contributions": assigned_by_timeslot[timeslot.pk],
+        }
+        for timeslot in timeslots
+    ]
+    return render(
+        request,
+        "events/agenda.html",
+        {
+            "event": event,
+            "form": form,
+            "agenda_timeslots": agenda_timeslots,
+            "contribution_rows": contribution_rows,
         },
     )

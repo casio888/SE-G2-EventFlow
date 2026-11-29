@@ -54,6 +54,7 @@ class ContributionTestMixin:
     def create_contribution(self, event, accepted=False, description="Beschreibung"):
         return Contribution.objects.create(
             fk_event=event,
+            fk_assigned_timeslot=None,
             fk_contributor=self.user,
             accepted=accepted,
             duration_requested=1,
