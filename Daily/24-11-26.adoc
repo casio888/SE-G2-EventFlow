@@ -1,0 +1,29 @@
+= Daily Meeting 24.11.26.
+Anwesende: Elias, Micha, Michi, Minh, Nataliia, Nina, Paul
+
+== Was ist geschafft
+    * Storys sind zerlegt
+    * Linting
+    * Fixes sind durch
+
+== Aufgaben 
+    * Nataliia +die vom Fachaustaush befassen sich mit den Tests
+    * Elias macht aus seinen Infos eine ADR, Setzt Logging um 
+    * Michi+Nina: Spike, Github Workflow, Zerlegen der Tasks, Detailansicht für Bewerbungen: An/Ablehnen
+    * Paul+ Micha Agenda erstellen, Zeitslots zuweisen
+    * Minh macht seine Magie: Frontend
+
+
+
+
+== Ablauf
+    * Start: 12:35 Uhr
+    * Buchen Slot für Fachaustausch
+    * Buchen Slot für Präsentation
+    * Besprechnung, was gemacht wurde. 
+    * Micha hat mal Linter gebaut und angewendet
+    * Elias sagt was zu Logging
+    * Micha erklärt nochmal kurz unseren Testaufbau
+    * Ende 13:15Uhr
+
+Kleiner Hinweis: Letztes Meeting mit Minh.
