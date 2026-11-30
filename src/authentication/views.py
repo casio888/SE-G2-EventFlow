@@ -2,6 +2,9 @@ from django.db import IntegrityError
 from django.shortcuts import redirect, render
 from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.models import User
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 from .forms import (
@@ -39,6 +42,7 @@ def organizer_registration_view(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             try:
                 form.save()
+                logger.info("%s | registration as Organizer.", User.username)
                 return redirect("base:login")
             except IntegrityError:
                 form.add_error(
@@ -85,6 +89,7 @@ def contributer_registration_view(request: HttpRequest) -> HttpResponse:
         if form.is_valid():
             try:
                 form.save()
+                logger.info("%s | registration as Contributer.", User.username)
                 return redirect("base:login")
             except IntegrityError:
                 form.add_error(

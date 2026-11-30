@@ -3,6 +3,10 @@ from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from events.utils import get_six_elements
+from authentication.utils import get_user_role
+import logging
+
+logger =logging.getLogger(__name__)
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -65,5 +69,15 @@ def logout_view(request: HttpRequest) -> HttpResponse:
     Returns:
         HttpResponse: A redirect to the index page.
     """
+    if request.user.is_authenticated:
+        username = request.user.username
+        role = get_user_role(request.user)
+
+        logger.info(
+            "%s | Logout from account as %s.",
+            username,
+            role,
+        )
+
     logout(request)
     return redirect("base:index")
