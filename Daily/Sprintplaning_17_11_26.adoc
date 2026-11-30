@@ -1,0 +1,28 @@
+= Sprintplanning Meeting 17.11.26
+Anwesende: Elias, Micha, Michi, Minh, Nataliia, Nina, Paul
+
+== Was ist geschafft
+* Großteils die Aufgaben aus Sprint 4
+* Die Startseite
+* Einreichungen machen
+* Einreichungen anzeigen können
+* Registrierung und Anmeldung
+
+== Aufgaben 
+* Annehmen/ Ablehnen von Einreichungen
+* Erstellen und Verwalten von Agendas 
+* Vervollständigen aus Sprint 4
+* Logging einführen
+* Mergen der Branches
+* Bugs fixen
+
+ 
+ 
+
+== Ablauf
+* Start: 12:10Uhr (Durch Schlüsselübergabe. In zukunft vorher)
+* Ankommen und quatschen
+* Start mit dem bisherigen Stand: Jeder sagt nochmal, wie der Stand ist
+* Mergen wurde besprochen
+* Neue Aufgaben verteilt. Mit Aufwandsschätzung
+* Ende: 13:30
