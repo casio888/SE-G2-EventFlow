@@ -1,3 +1,4 @@
+import json
 from calendar import isleap
 from datetime import date, time, timedelta
 from unittest.mock import patch
@@ -27,7 +28,7 @@ def create_organizer(username="organizer") -> CustomUserOrganizer:
 
 
 class EventFormTests(TestCase):
-    """Test event form validation."""
+    """Test event and timeslot form validation."""
 
     def setUp(self):
         self.organizer = create_organizer()
@@ -223,9 +224,7 @@ class TimeslotFormTests(TestCase):
 
         for field_name, value in invalid_values:
             with self.subTest(field=field_name, value=value):
-                form = TimeslotForm(
-                    data=self.form_data(**{field_name: value})
-                )
+                form = TimeslotForm(data=self.form_data(**{field_name: value}))
 
                 self.assertFalse(form.is_valid())
                 self.assertIn(field_name, form.errors)
