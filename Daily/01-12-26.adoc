@@ -1,0 +1,21 @@
+= Daily Meeting 01.12.26
+Anwesend: Elias, Micha, Michi, Nataliia, Nina, Paul
+
+== Was ist geschafft
+    * Michi hat ins Review gegeben. (SChaut sich Automation an) 
+    * Micha hat was gezaubert. Paul muss anschauen und verstehen.
+    * Nataliia hat backlog gelobt.
+    * Elias hat mit Logging angefangen. 
+
+== Aufgaben 
+    * Aufgaben laufen weiter. 
+    * Zeit sieht dafür gut aus.
+    * Fachaustausch: Was wollen wir Zeigen. (Von Paul zeigen. Mit Risikobewertung.)
+
+
+== Ablauf
+    * Start 12:40
+    * Durchgehen, von dem aktuellen Stand. 
+    * Die drei vom Fachaustausch reden mal drüber.
+    * Nataliia möchte nun etwas Frontend übernehmen, um Minh zu entlasten.
+    * Ende 13:00
