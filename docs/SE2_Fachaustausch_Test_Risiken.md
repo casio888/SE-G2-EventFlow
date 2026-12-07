@@ -2,7 +2,7 @@
 
 **Projekt:** EventFlow  
 **Sprint:** 5  
-**Thema:** Registrierung und Authentifizierung von Einreichern und Veranstaltern  
+**Thema:** Registrierung und Authentifizierung von Einreichern und Veranstaltern
 
 ---
 
@@ -21,151 +21,179 @@ Daraus ergeben sich mehrere Qualitätsaspekte:
 - **Authentifizierung:** Das System muss feststellen, welcher Benutzer sich anmeldet.
 - **Autorisierung:** Das System muss prüfen, welche Funktionen der angemeldete Benutzer verwenden darf.
 - **Datenintegrität:** Benutzerkonten und zugehörige Daten müssen konsistent und eindeutig bleiben.
+- **Eingabesicherheit:** Benutzereingaben müssen sicher verarbeitet werden, damit keine unerwünschten Aktionen oder Manipulationen möglich sind.
+
 ---
 
 ## Identifizierte Produktrisiken und Testprioritäten
 
-### Risiko 1: Eine E-Mail-Adresse kann mehrfach für Benutzerkonten verwendet werden
+### Risiko 1: Unbefugter Zugriff auf Benutzerkonten und sensible Daten
 
 **Beschreibung des Risikos**
 
-Wenn eine bereits verwendete E-Mail-Adresse erneut für eine Registrierung akzeptiert wird, können doppelte Konten entstehen. Das kann zu Problemen bei der eindeutigen Zuordnung von Benutzern, bei der Anmeldung und bei der Verwaltung der Konten führen.
+Angreifer könnten versuchen, auf fremde Benutzerkonten oder sensible Informationen zuzugreifen. Ursachen könnten beispielsweise Schwächen bei der Authentifizierung, unsichere Passwortverarbeitung oder die Ausnutzung von Sicherheitslücken sein.
 
-**Bewertung**
+**Mögliche Befunde und Angriffsszenarien**
 
-- **Eintrittswahrscheinlichkeit:** mittel
-- **Auswirkung:** hoch
-- **Priorität:** hoch
-
-**Warum ist das wichtig?**
-
-Die E-Mail-Adresse ist ein wichtiges Identifikationsmerkmal. Doppelte Konten können die eindeutige Identifikation und die Datenkonsistenz beeinträchtigen.
+- Eine E-Mail-Adresse kann möglicherweise mehrfach für Benutzerkonten verwendet werden.
+- Fehlermeldungen könnten verraten, welche E-Mail-Adressen bereits registriert sind (*Account Enumeration*).
+- Passwörter könnten unsicher gespeichert oder übertragen werden.
+- Angreifer könnten versuchen, Zugangsdaten durch wiederholte Login-Versuche zu erraten (*Brute-Force-Angriffe*).
 
 **Abgeleitete Testbedingungen**
 
-1. Eine E-Mail-Adresse registrieren, die bereits für einen Einreicher verwendet wird.
-2. Dieselbe E-Mail-Adresse erneut für einen Einreicher verwenden.
-3. Dieselbe E-Mail-Adresse für einen Veranstalter verwenden – und umgekehrt.
-4. Prüfen, ob die zweite Registrierung abgelehnt wird.
-5. Prüfen, ob eine verständliche Fehlermeldung angezeigt wird.
-6. Prüfen, ob kein zusätzliches Benutzerkonto gespeichert wurde.
+1. Prüfen, ob Passwörter gehasht und nicht im Klartext gespeichert werden.
+2. Prüfen, ob eine Anmeldung mit falschen Zugangsdaten zuverlässig abgelehnt wird.
+3. Prüfen, ob wiederholte Login-Versuche angemessen begrenzt werden.
+4. Prüfen, ob Fehlermeldungen bei der Registrierung unnötige Informationen über bestehende Benutzerkonten preisgeben.
+5. Prüfen, ob die Registrierung mit einer bereits verwendeten E-Mail-Adresse abgelehnt wird.
+6. Prüfen, ob sensible Daten angemessen übertragen und geschützt werden.
 
 **Geeignetes Testniveau**
 
-Integrationstest: Registrierungsformular, View und Datenbank müssen zusammen betrachtet werden.
+Integrationstests für Registrierung und Login sowie ergänzende Sicherheitstests. Für die Überprüfung der gesamten Anwendung können manuelle Systemtests durchgeführt werden.
 
 **Bisherige Erkenntnisse / Nachweis**
 
-- Im Projekt gab es dazu **Issue #143**: [GitHub Issue #143](https://github.com/casio888/SE-G2-EventFlow/issues/143).
-- Die Korrektur wurde über **PR #146** eingebracht: [GitHub Pull Request #146](https://github.com/casio888/SE-G2-EventFlow/pull/146).
-- Der zugehörige Commit korrigiert im konkreten Diff insbesondere, dass bei einem Fehler in der Veranstalterregistrierung das richtige Veranstalter-Template erneut angezeigt wird: [Commit 5bcb6ca](https://github.com/casio888/SE-G2-EventFlow/commit/5bcb6ca0930533cbf6dc951968433722788e058a).
+- In den betrachteten Authentication-Tests gibt es eine Prüfung, dass Passwörter gehasht gespeichert werden.
 - In den Registrierungs-Views ist eine Prüfung auf bereits verwendete E-Mail-Adressen vorhanden.
-- **Testlücke:** In den bisher betrachteten Tests war kein eigener View-/HTTP-Integrationstest erkennbar, der den vollständigen Ablauf der doppelten E-Mail-Registrierung einschließlich der angezeigten Fehlermeldung und des unveränderten Datenbankzustands prüft.
+- Zum Thema doppelte E-Mail-Adressen gab es **Issue #143**: [GitHub Issue #143](https://github.com/casio888/SE-G2-EventFlow/issues/143).
+- Eine Korrektur wurde über **PR #146** eingebracht: [GitHub Pull Request #146](https://github.com/casio888/SE-G2-EventFlow/pull/146).
+- Der zugehörige Commit korrigiert im konkreten Diff insbesondere, dass bei einem Fehler in der Veranstalterregistrierung das richtige Veranstalter-Template erneut angezeigt wird: [Commit 5bcb6ca](https://github.com/casio888/SE-G2-EventFlow/commit/5bcb6ca0930533cbf6dc951968433722788e058a).
+  
+- Ein umfassender Nachweis gegen Brute-Force-Angriffe oder Account Enumeration liegt in den bisher betrachteten Tests nicht vor.
 
 ---
 
-### Risiko 2: Falsche Rollenvergabe oder unzureichende Zugriffskontrolle
+### Risiko 2: Fehlerhafte Authentifizierung und Autorisierung
 
 **Beschreibung des Risikos**
 
-Wenn ein Benutzer der falschen Rolle zugeordnet wird oder eine Zugriffskontrolle fehlt, könnte ein Einreicher Funktionen eines Veranstalters nutzen oder umgekehrt.
+Wenn die Identität eines Benutzers nicht zuverlässig geprüft wird oder die Rollen- und Zugriffskontrolle fehlerhaft ist, könnten Benutzer Funktionen verwenden, für die sie keine Berechtigung besitzen.
 
-**Bewertung**
+**Mögliche Befunde und Angriffsszenarien**
 
-- **Eintrittswahrscheinlichkeit:** mittel
-- **Auswirkung:** hoch
-- **Priorität:** hoch
-
-**Warum ist das wichtig?**
-
-Die Anwendung unterscheidet zwei Benutzergruppen mit unterschiedlichen Aufgaben. Eine fehlerhafte Rollenprüfung kann dazu führen, dass Benutzer nicht erlaubte Aktionen ausführen oder auf Funktionen zugreifen, die nicht für sie bestimmt sind.
+- Ein Einreicher könnte auf Veranstalter-Funktionen zugreifen.
+- Ein Veranstalter könnte auf Funktionen zugreifen, die ausschließlich für Einreicher vorgesehen sind.
+- Ein Benutzer könnte versuchen, geschützte Seiten durch direkten Aufruf einer URL zu erreichen.
+- Fehlerhafte oder fehlende Zugriffskontrollen könnten unberechtigte Aktionen ermöglichen.
 
 **Abgeleitete Testbedingungen**
 
 1. Als Einreicher anmelden und eine ausschließlich für Veranstalter vorgesehene Funktion aufrufen.
 2. Als Veranstalter anmelden und eine ausschließlich für Einreicher vorgesehene Funktion aufrufen.
-3. Den Zugriff jeweils über die normale Navigation und – soweit möglich – durch direkten Aufruf der URL testen.
-4. Prüfen, ob der Zugriff verweigert wird und keine unzulässige Aktion ausgeführt wird.
+3. Den Zugriff über die normale Navigation und durch direkten Aufruf der URL testen.
+4. Prüfen, ob der Zugriff jeweils verweigert wird.
 5. Prüfen, ob ein Benutzer nach der Registrierung die erwartete Rolle besitzt.
+6. Prüfen, ob nicht angemeldete Benutzer geschützte Seiten erreichen können.
 
 **Geeignetes Testniveau**
 
-System- bzw. Integrationstest: Die Anmeldung, Rolleninformation, Zugriffskontrolle und geschützte Funktion werden gemeinsam geprüft.
+System- und Integrationstests: Anmeldung, Rolleninformation, Zugriffskontrolle und geschützte Funktionen werden gemeinsam geprüft.
 
 **Bisherige Erkenntnisse / Nachweis**
 
 - Im Authentication-Bereich gibt es rollenbezogene Zugriffskontrollen bzw. Decorators.
-- Diese werden in Ansichten für unterschiedliche Funktionen verwendet.
-- Die konkreten Negativtests für alle Kombinationen aus Rolle und geschützter Funktion sollten als gezielte Testfälle dokumentiert und ausgeführt werden, sofern sie nicht bereits an anderer Stelle im Testbestand nachgewiesen sind.
+- Diese sind für den Schutz von Ansichten vorgesehen.
+- Die konkreten Negativtests für alle Kombinationen aus Benutzerrolle und geschützter Funktion sollten gezielt dokumentiert und ausgeführt werden, sofern sie nicht bereits an anderer Stelle nachgewiesen sind.
 
 ---
 
-### Risiko 3: Passwörter werden nicht sicher gespeichert
+### Risiko 3: Manipulation oder Verlust von Benutzerdaten
 
 **Beschreibung des Risikos**
 
-Wenn Passwörter im Klartext oder ohne geeignete Hashing-Verfahren gespeichert würden, könnten sie bei einem Zugriff auf die Datenbank offengelegt werden.
+Angreifer oder fehlerhafte Systemabläufe könnten versuchen, Benutzerdaten zu verändern, auszulesen oder zu löschen. Auch Fehler bei der Speicherung können zu inkonsistenten oder verlorenen Daten führen.
 
-**Bewertung**
+**Mögliche Befunde und Angriffsszenarien**
 
-- **Eintrittswahrscheinlichkeit:** mittel
-- **Auswirkung:** hoch
-- **Priorität:** hoch
-
-**Warum ist das wichtig?**
-
-Passwörter sind besonders sensible Zugangsdaten. Eine unsichere Speicherung könnte dazu führen, dass Angreifer Benutzerkonten übernehmen.
+- Ungültige oder manipulierte Eingaben könnten zu unerwarteten Datenbankoperationen führen.
+- SQL-Injection könnte möglich sein, wenn Benutzereingaben unsicher in Datenbankabfragen eingebaut werden.
+- Fehler bei der Speicherung könnten dazu führen, dass Benutzerkonten und zugehörige Adressen nicht korrekt miteinander verknüpft sind.
+- Unzureichende Zugriffskontrollen könnten Änderungen an fremden Benutzerprofilen ermöglichen.
 
 **Abgeleitete Testbedingungen**
 
-1. Ein Benutzer registriert sich mit einem Passwort.
-2. Den gespeicherten Passwortwert prüfen.
-3. Sicherstellen, dass der gespeicherte Wert nicht dem eingegebenen Klartextpasswort entspricht.
-4. Prüfen, ob eine Anmeldung mit dem ursprünglichen Passwort weiterhin möglich ist.
+1. Ungültige und ungewöhnliche Eingaben in Registrierungsformularen testen.
+2. Prüfen, ob Eingaben mit SQL-Sonderzeichen sicher verarbeitet werden.
+3. Prüfen, ob Datenbankabfragen über die vorgesehenen sicheren Mechanismen ausgeführt werden.
+4. Prüfen, ob Benutzer nur ihre eigenen Daten ändern können.
+5. Prüfen, ob Benutzerkonten und Adressen korrekt miteinander verknüpft werden.
+6. Prüfen, ob fehlerhafte Registrierungen keine unvollständigen Datensätze hinterlassen.
 
 **Geeignetes Testniveau**
 
-Integrationstest des Registrierungs- und Authentifizierungsablaufs.
+Komponenten- und Integrationstests sowie ergänzende Sicherheitstests. Für SQL-Injection und andere Angriffsformen wären gezielte Sicherheitstests sinnvoll.
 
 **Bisherige Erkenntnisse / Nachweis**
 
-- In den betrachteten Authentication-Tests gibt es eine Prüfung, dass das Passwort gehasht gespeichert wird.
-- Die Prüfung des Passwort-Hashings ist ein konkreter Nachweis für diesen Teilaspekt.
-- Daraus folgt **nicht**, dass Datenbankverschlüsselung oder verschlüsselte Datenübertragung getestet wurden.
+- Es gibt Tests für ungültige Formulareingaben.
+- Diese Tests belegen jedoch nicht automatisch, dass die gesamte Anwendung gegen SQL-Injection oder andere Angriffe geschützt ist.
+- Ein gezielter Sicherheitstest für SQL-Injection ist in der bisher betrachteten `authentication/tests.py` nicht erkennbar.
 
 ---
 
 ## Priorisierung im Überblick
 
-| Risiko | Eintritt | Auswirkung | Priorität | Schwerpunkt |
+| Produktrisiko | Eintritt | Auswirkung | Priorität | Schwerpunkt |
 |---|---|---|---|---|
-| Doppelte E-Mail-Adresse | Hoch | Hoch | Hoch | Eindeutigkeit und Datenintegrität |
-| Falsche Rolle / unberechtigter Zugriff | Mittel | Hoch | Hoch | Autorisierung |
-| Unsichere Passwortspeicherung | Mittel | Hoch | Hoch | Schutz von Zugangsdaten |
-
+| Unbefugter Zugriff auf Konten und sensible Daten | Mittel | Hoch | Hoch | Datensicherheit |
+| Fehlerhafte Authentifizierung und Autorisierung | Mittel | Hoch | Hoch | Zugriffskontrolle |
+| Manipulation oder Verlust von Benutzerdaten | Mittel | Hoch | Hoch | Datenintegrität und Eingabesicherheit |
 
 ---
 
-## Ein Risiko vollständig nachvollziehen: doppelte E-Mail-Adresse
-
-Dieses Beispiel zeigt den Weg von der Produktanforderung bis zum Testnachweis.
+## Ein konkreter Befund genauer betrachtet: Doppelte E-Mail-Adressen
 
 | Schritt | Inhalt |
 |---|---|
 | Qualitätsziel | Benutzerkonten sollen eindeutig zugeordnet werden können. |
-| Produktrisiko | Dieselbe E-Mail-Adresse wird für mehrere Konten akzeptiert. |
+| Produktrisiko | Unbefugter Zugriff auf Konten bzw. Probleme bei der eindeutigen Zuordnung von Benutzern. |
+| Konkreter Befund | Eine E-Mail-Adresse kann möglicherweise mehrfach für Benutzerkonten verwendet werden. |
 | Mögliche Auswirkung | Mehrdeutige Benutzerzuordnung und inkonsistente Kontodaten. |
-| Testpriorität | Hoch, wegen der möglichen Auswirkungen auf Identität und Datenintegrität. |
 | Testbedingung | Eine bereits verwendete E-Mail-Adresse erneut registrieren – auch über die jeweils andere Benutzerrolle. |
 | Testniveau | Integrationstest von Registrierungs-View, Formular und Datenbank. |
-| Erwartetes Ergebnis | Registrierung wird abgelehnt, eine passende Fehlermeldung erscheint und es wird kein zweites Konto angelegt. |
+| Erwartetes Ergebnis | Die zweite Registrierung wird abgelehnt und es wird kein weiteres Konto angelegt. |
 | Vorhandener Hinweis | Issue #143 und PR #146 dokumentieren einen entsprechenden Fehler- und Korrekturverlauf. |
 | Noch wichtiger Nachweis | Ein automatisierter Integrationstest sollte den vollständigen Ablauf und den Datenbankzustand absichern. |
+
 ---
+
+---
+
+## Testorganisation und Werkzeuge
+
+Für unsere Arbeit galten folgende Grundsätze:
+
+- **Tests schreiben:** Zu den implementierten Funktionen wurden grundsätzlich passende Tests geschrieben. Das Schreiben von Tests war Teil unserer Definition of Done.
+- **Tests lokal ausführen:** Die Tests wurden lokal ausgeführt, um zu überprüfen, ob die Implementierung wie erwartet funktioniert.
+- **Code-Review:** Den geschriebenen Code haben wir selbst im Team überprüft, bevor wir ihn als abgeschlossen betrachtet haben.
+- **Eigene Implementierung:** Den Anwendungscode haben wir selbst geschrieben und nicht automatisch generieren lassen.
+
+**Abgrenzung**
+
+Auch wenn Tests grundsätzlich zu unserer Definition of Done gehörten, bedeutet das nicht, dass damit automatisch alle möglichen Produktrisiken abgedeckt waren. Insbesondere umfassende Sicherheitstests, beispielsweise gegen SQL-Injection, Brute-Force-Angriffe oder Account Enumeration, müssen gesondert betrachtet werden. Die Definition of Done stellt sicher, dass wir unsere implementierten Funktionen prüfen, ersetzt aber keine vollständige Sicherheitsanalyse.
 
 ## Offene Punkte für die Diskussion
 
-- Sind alle Kombinationen aus Benutzerrolle und geschützter Funktion durch Negativtests abgedeckt?
-- Gibt es neben der Prüfung in der View auch eine Datenbankregel, die doppelte E-Mail-Adressen zuverlässig verhindert?
-- Wie wird die sichere Übertragung sensibler Daten in der bereitgestellten Umgebung nachgewiesen?
-- Welche zusätzlichen Integrationstests sollten vor einer Freigabe ergänzt werden?
+- **Sollte die Anwendung dem Nutzer ausdrücklich anzeigen, dass eine E-Mail-Adresse bereits für einen Account existiert, oder wäre eine allgemein gehaltene Fehlermeldung sicherer, um Account Enumeration zu erschweren?**
+- Wie lässt sich ein guter Kompromiss zwischen Benutzerfreundlichkeit und Sicherheit bei solchen Fehlermeldungen erreichen?
+- Welche zusätzlichen Sicherheitstests, beispielsweise gegen SQL-Injection oder Brute-Force-Angriffe, sollten durchgeführt werden?
+
+---
+
+## Abgrenzung des bisherigen Testumfangs
+
+Die bisher betrachtete `authentication/tests.py` enthält vor allem Tests für Formulare, Models, Validierung und Datenbankspeicherung.
+
+Zusätzlich wurden manuelle Tests über die Benutzeroberfläche durchgeführt, sofern die entsprechenden Abläufe im Team praktisch geprüft wurden.
+
+Nicht durch die bisher betrachtete Testdatei nachgewiesen sind insbesondere:
+
+- vollständige automatisierte Tests des Login-Ablaufs,
+- systematische Negativtests der Rollenberechtigungen,
+- umfassende Penetrationstests,
+- gezielte Tests gegen SQL-Injection,
+- Lasttests und Tests gegen Brute-Force-Angriffe.
+
+Diese Punkte stellen mögliche Erweiterungen der Testabdeckung dar.
