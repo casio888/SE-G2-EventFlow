@@ -1,12 +1,11 @@
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
 from django.test import TestCase
-
 from .forms import UserContributerRegestrationForm, UserOrganizerRegestrationForm
-
 from .models import Address, CustomUserContributer, CustomUserOrganizer
-
 from django.contrib.auth.hashers import check_password
+from django.urls import reverse
+from django.test import override_settings
 
 
 def valid_data(**overrides):
@@ -37,6 +36,160 @@ def valid_data(**overrides):
     }
     data.update(overrides)
     return data
+
+
+# ============================================================
+# TESTS ZUM RISIKO: UNBEFUGTER ZUGRIFF AUF BENUTZERKONTEN
+# ============================================================
+
+class LoginViewTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            email="test@example.com",
+            password="CorrectPassword123!",
+        )
+
+    def test_login_with_wrong_password_is_rejected(self):
+        response = self.client.post(
+            reverse("base:login"),
+            {
+                "email": "test@example.com",
+                "password": "WrongPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_with_unknown_email_is_rejected(self):
+        response = self.client.post(
+            reverse("base:login"),
+            {
+                "email": "unknown@example.com",
+                "password": "CorrectPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_with_empty_password_is_rejected(self):
+        response = self.client.post(
+            reverse("base:login"),
+            {
+                "email": "test@example.com",
+                "password": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_with_correct_credentials_succeeds(self):
+        """
+        View-Integrationstest: Prüft, ob ein Benutzer sich mit
+        korrekter E-Mail-Adresse und richtigem Passwort anmelden kann.
+
+        Es wird eine POST-Anfrage an die Login-View gesendet.
+        Anschließend wird geprüft, ob eine Weiterleitung erfolgt
+        und der Benutzer in der Session angemeldet ist.
+        """
+        response = self.client.post(
+            reverse("base:login"),
+            {
+                "email": "test@example.com",
+                "password": "CorrectPassword123!",
+            },
+        )
+
+        # Bei erfolgreicher Anmeldung wird eine Weiterleitung erwartet.
+        self.assertEqual(response.status_code, 302)
+
+        # Prüft, ob der Benutzer in der Session angemeldet ist.
+        self.assertIn("_auth_user_id", self.client.session)
+
+
+class DuplicateEmailRegistrationViewTests(TestCase):
+
+    def test_organizer_email_cannot_be_used_by_contributor(self):
+        email = "shared@example.com"
+
+        # First, register an organizer.
+        organizer_data = valid_data(
+            username="organizer1",
+            email=email,
+        )
+
+        response = self.client.post(
+            reverse("authentication:OrganizerRegistration"),
+            organizer_data,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(User.objects.filter(email=email).count(), 1)
+
+        # Then try to register a contributor with the same email.
+        contributor_data = valid_data(
+            username="contributor1",
+            email=email,
+        )
+        contributor_data.update({
+            "first_name": "Max",
+            "last_name": "Mustermann",
+        })
+
+        response = self.client.post(
+            reverse("authentication:ContributerRegistration"),
+            contributor_data,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(User.objects.filter(email=email).count(), 1)
+        self.assertEqual(
+            CustomUserContributer.objects.count(),
+            0,
+        )
+        self.assertIn("email", response.context["form"].errors)
+
+    def test_contributor_email_cannot_be_used_by_organizer(self):
+        email = "shared@example.com"
+
+        contributor_data = valid_data(
+            username="contributor1",
+            email=email,
+        )
+        contributor_data.update({
+            "first_name": "Max",
+            "last_name": "Mustermann",
+        })
+
+        response = self.client.post(
+            reverse("authentication:ContributerRegistration"),
+            contributor_data,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(User.objects.filter(email=email).count(), 1)
+
+        organizer_data = valid_data(
+            username="organizer1",
+            email=email,
+        )
+
+        response = self.client.post(
+            reverse("authentication:OrganizerRegistration"),
+            organizer_data,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(User.objects.filter(email=email).count(), 1)
+        self.assertEqual(
+            CustomUserOrganizer.objects.count(),
+            0,
+        )
+        self.assertIn("email", response.context["form"].errors)
 
 
 class UserRegistrationTests(TestCase):
@@ -118,6 +271,10 @@ class UserRegistrationTests(TestCase):
         self.assertEqual(contributor.address.street, "Teststraße")
 
 
+# ============================================================
+# WEITERE REGISTRIERUNGS- UND FORMULARTESTS
+# ============================================================
+
 class OrganizerRegistrationErrorTests(TestCase):
     """Test invalid input for the organizer registration form.
 
@@ -142,6 +299,14 @@ class OrganizerRegistrationErrorTests(TestCase):
         form = UserOrganizerRegestrationForm(valid_data(**overrides))
         self.assertFalse(form.is_valid())
         self.assertIn(field, form.errors)
+
+    def test_passwords_do_not_match(self):
+        """Test that mismatching passwords are rejected.
+
+        Different values in password1 and password2 must produce an
+        error on password2.
+        """
+        self.assertInvalidField("password2", password2="AnderesPasswort456!")
 
     def test_invalid_telephone_numbers(self):
         """Test that invalid telephone numbers are rejected.
@@ -177,14 +342,6 @@ class OrganizerRegistrationErrorTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         organizer = form.save()
         self.assertEqual(organizer.fax, "")
-
-    def test_passwords_do_not_match(self):
-        """Test that mismatching passwords are rejected.
-
-        Different values in password1 and password2 must produce an
-        error on password2.
-        """
-        self.assertInvalidField("password2", password2="AnderesPasswort456!")
 
     def test_duplicate_username(self):
         """Test that an already used username is rejected.
@@ -294,6 +451,10 @@ class ContributorRegistrationErrorTests(TestCase):
         self.assertFalse(contributor_form.is_valid())
         self.assertIn("username", contributor_form.errors)
 
+
+# ============================================================
+# ADRESS- UND MODELTESTS
+# ============================================================
 
 class AddressReuseTests(TestCase):
     """Test the reuse of addresses during registration.

@@ -44,10 +44,12 @@ Angreifer könnten versuchen, auf fremde Benutzerkonten oder sensible Informatio
 
 1. Prüfen, ob Passwörter gehasht und nicht im Klartext gespeichert werden.
 2. Prüfen, ob eine Anmeldung mit falschen Zugangsdaten zuverlässig abgelehnt wird.
-3. Prüfen, ob wiederholte Login-Versuche angemessen begrenzt werden.
-4. Prüfen, ob Fehlermeldungen bei der Registrierung unnötige Informationen über bestehende Benutzerkonten preisgeben.
-5. Prüfen, ob die Registrierung mit einer bereits verwendeten E-Mail-Adresse abgelehnt wird.
-6. Prüfen, ob sensible Daten angemessen übertragen und geschützt werden.
+3. Prüfen, ob die Registrierung mit einer bereits verwendeten E-Mail-Adresse abgelehnt wird.
+4. Prüfen, ob sensible Daten angemessen geschützt werden.
+
+**Ergänzende Testbedingungen (noch nicht getestet)**
+1. Prüfen, ob wiederholte Login-Versuche angemessen begrenzt werden.
+2. Prüfen, ob Fehlermeldungen bei der Registrierung unnötige Informationen über bestehende Benutzerkonten preisgeben.
 
 **Geeignetes Testniveau**
 
@@ -158,7 +160,14 @@ Komponenten- und Integrationstests sowie ergänzende Sicherheitstests. Für SQL-
 | Noch wichtiger Nachweis | Ein automatisierter Integrationstest sollte den vollständigen Ablauf und den Datenbankzustand absichern. |
 
 ---
+## Bewusst nicht durchgeführte Sicherheitstests
 
+- **Brute-Force-Schutz:** Nicht geprüft wurde, ob zu viele fehlgeschlagene Login-Versuche begrenzt oder blockiert werden.
+- **SQL-Injection:** Es wurden keine gezielten Tests mit manipulierten Eingaben durchgeführt, um mögliche Angriffe auf Datenbankabfragen zu prüfen.
+- **Account Enumeration:** Es wurde nicht systematisch geprüft, ob sich anhand von Fehlermeldungen feststellen lässt, ob eine E-Mail-Adresse registriert ist.
+- **Zugriff auf fremde Benutzerdaten:** Es wurde nicht umfassend getestet, ob Benutzer über direkte URLs oder manipulierte Anfragen auf fremde Profil- oder Adressdaten zugreifen können.
+
+Diese Punkte sind mögliche Ansatzpunkte für zukünftige Tests.
 ---
 
 ## Testorganisation und Werkzeuge
@@ -182,18 +191,3 @@ Auch wenn Tests grundsätzlich zu unserer Definition of Done gehörten, bedeutet
 
 ---
 
-## Abgrenzung des bisherigen Testumfangs
-
-Die bisher betrachtete `authentication/tests.py` enthält vor allem Tests für Formulare, Models, Validierung und Datenbankspeicherung.
-
-Zusätzlich wurden manuelle Tests über die Benutzeroberfläche durchgeführt, sofern die entsprechenden Abläufe im Team praktisch geprüft wurden.
-
-Nicht durch die bisher betrachtete Testdatei nachgewiesen sind insbesondere:
-
-- vollständige automatisierte Tests des Login-Ablaufs,
-- systematische Negativtests der Rollenberechtigungen,
-- umfassende Penetrationstests,
-- gezielte Tests gegen SQL-Injection,
-- Lasttests und Tests gegen Brute-Force-Angriffe.
-
-Diese Punkte stellen mögliche Erweiterungen der Testabdeckung dar.
