@@ -140,7 +140,7 @@ Komponenten- und Integrationstests sowie ergänzende Sicherheitstests. Für SQL-
 | Produktrisiko | Eintritt | Auswirkung | Priorität | Schwerpunkt |
 |---|---|---|---|---|
 | Unbefugter Zugriff auf Konten und sensible Daten | Mittel | Hoch | Hoch | Datensicherheit |
-| Fehlerhafte Authentifizierung und Autorisierung | Mittel | Hoch | Hoch | Zugriffskontrolle |
+| Fehlerhafte Authentifizierung und Autorisierung | Niedrig | Mittel | Mittel | Zugriffskontrolle |
 | Manipulation oder Verlust von Benutzerdaten | Mittel | Hoch | Hoch | Datenintegrität und Eingabesicherheit |
 
 ---
