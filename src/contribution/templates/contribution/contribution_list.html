@@ -47,6 +47,22 @@
                 <h3>{{ contribution.fk_contributor.username }}</h3>
                 <p>{{ contribution.fk_contributor.first_name }} {{ contribution.fk_contributor.last_name }}</p>
                 <a href="mailto:{{ contribution.fk_contributor.email }}">{{ contribution.fk_contributor.email }}</a>
+                    <p class="mt-2">
+                        Status:
+                        {% if contribution.status == "pending" %}
+                        <span class="badge bg-warning text-dark">
+                        {{ contribution.get_status_display }}
+                        </span>
+                        {% elif contribution.status == "accepted" %}
+                        <span class="badge bg-success">
+                        {{ contribution.get_status_display }}
+                        </span>
+                        {% elif contribution.status == "rejected" %}
+                        <span class="badge bg-danger">
+                        {{ contribution.get_status_display }}
+                        </span>
+                        {% endif %}
+                    </p>
                 <div>
                     <button type="button" class="btn btn-accept"
                             data-confirm-action="accept" aria-haspopup="dialog">
