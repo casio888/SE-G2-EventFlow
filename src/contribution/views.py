@@ -5,12 +5,16 @@ from authentication.decorators import (
     check_if_organizer_or_contributer,
     check_if_user_authneticated,
 )
+from django.contrib.auth.models import User
 from authentication.models import CustomUserContributer, CustomUserOrganizer
 from .forms import ContributionForm
 from .models import Contribution
 from .utils import get_contributions_for_event
 from events.models import Event
 from base.utils import redirect_to_referrer
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def event_list(request):
@@ -62,6 +66,7 @@ def event_application(request, event_id):
             # TODO redirect to contribution overview page instead of index
             return redirect("base:index")
     else:
+        logger.info("%s | Made Contribution to %s", User.username)
         form = ContributionForm(event=event)
 
     context = {"event": event, "form": form}
