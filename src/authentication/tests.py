@@ -190,6 +190,81 @@ class DuplicateEmailRegistrationViewTests(TestCase):
             0,
         )
         self.assertIn("email", response.context["form"].errors)
+    
+def test_organizer_email_cannot_be_used_by_another_organizer(self):
+    email = "shared@example.com"
+
+    # First, register an organizer.
+    organizer_data = valid_data(
+        username="organizer1",
+        email=email,
+    )
+
+    response = self.client.post(
+        reverse("authentication:OrganizerRegistration"),
+        organizer_data,
+    )
+
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(User.objects.filter(email=email).count(), 1)
+
+    # Then try to register another organizer with the same email.
+    second_organizer_data = valid_data(
+        username="organizer2",
+        email=email,
+    )
+
+    response = self.client.post(
+        reverse("authentication:OrganizerRegistration"),
+        second_organizer_data,
+    )
+
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(User.objects.filter(email=email).count(), 1)
+    self.assertEqual(CustomUserOrganizer.objects.count(), 1)
+    self.assertIn("email", response.context["form"].errors)
+
+
+def test_contributor_email_cannot_be_used_by_another_contributor(self):
+    email = "shared@example.com"
+
+    # First, register a contributor.
+    contributor_data = valid_data(
+        username="contributor1",
+        email=email,
+    )
+    contributor_data.update({
+        "first_name": "Max",
+        "last_name": "Mustermann",
+    })
+
+    response = self.client.post(
+        reverse("authentication:ContributerRegistration"),
+        contributor_data,
+    )
+
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(User.objects.filter(email=email).count(), 1)
+
+    # Then try to register another contributor with the same email.
+    second_contributor_data = valid_data(
+        username="contributor2",
+        email=email,
+    )
+    second_contributor_data.update({
+        "first_name": "Erika",
+        "last_name": "Musterfrau",
+    })
+
+    response = self.client.post(
+        reverse("authentication:ContributerRegistration"),
+        second_contributor_data,
+    )
+
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(User.objects.filter(email=email).count(), 1)
+    self.assertEqual(CustomUserContributer.objects.count(), 1)
+    self.assertIn("email", response.context["form"].errors)
 
 
 class UserRegistrationTests(TestCase):
