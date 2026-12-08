@@ -1,0 +1,23 @@
+= Daily Meeting 08.12.2026
+Anwesende: Elias, Micha, Michi, Nataliia, Nina 
+
+== Was ist geschafft
+    * Logging angefangen. Nicht weiter, da da was fehlt...
+    * Nina und Michis branch noch in Arbeit (Minh macht da Frontend). 
+    * Michas und Pauls Branch noch in Arbeit. Nataliia macht dann frontend. 
+
+
+== Aufgaben 
+    * Wie oben gegeben sind da noch Offen...
+    * Wie kommt man wo hin??? Darüber müssen wir nochmal schauen.
+
+== Ablauf
+* Start 12:30Uhr.
+* Nataliia erzählt was von der Präsentation.
+* Es wird darüber diskutiert.
+* Kurze Anmerkung zu Runner.
+* Reden über Aufgaben.
+* Was muss für Prüfung/Abgabe gemacht werden. 
+* Sprint Retro wann?
+    ** 22.12. 18:00Uhr?
+* Ende 13:00Uhr.
