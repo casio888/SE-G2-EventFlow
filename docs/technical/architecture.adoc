@@ -346,6 +346,60 @@ Uvicorn nutzt ASGI anstatt wsgi. Da es keine für uns relevanten Vorteile bringt
 | Trennung von Reverse Proxy und Anwendungsserver (wsgi). Keine Unterstürtzung von Async und WebSockets (wsgi anstatt asgi)
 |===
 
+=== ADR-007: Continuous Integration
+
+[cols="1,3"]
+|===
+| *Status*
+| Vorgeschlagen
+
+| *Datum*
+| 04.12.2026
+
+| *Kontext*
+| Um eine einheitliche Qualität bei der Entwicklung neuer Features sicherzustellen, werden standardisierte und reproduzierbare Testverfahren benötigt.
+
+Unterschiedliche lokale Entwicklungsumgebungen können zu abweichenden Testergebnissen führen. Zudem sollen Fehler möglichst frühzeitig erkannt und der manuelle Aufwand bei Code-Reviews reduziert werden.
+
+Hierfür wird eine Continuous-Integration-Pipeline benötigt, welche automatisierte Tests und die Überprüfung definierter xref:./engineering_guidlines.adoc[Coding Guidelines] ermöglicht.
+
+| *Entscheidung*
+| Wir verwenden Docker zur Bereitstellung coding-styleeiner einheitlichen und reproduzierbaren Testumgebung, welche sowohl lokal als auch innerhalb der CI-Pipeline verwendet werden kann.
+
+Für die lokale Automatisierung verwenden wir Git Hooks, um definierte Qualitätsprüfungen bereits vor einem Commit oder Push auszuführen.
+
+Für die serverseitige Automatisierung verwenden wir GitHub Actions, um bei definierten Push- und Pull-Request-Ereignissen automatisierte Tests sowie Überprüfungen der Coding Guidelines durchzuführen.
+
+Für die einheitliche Formatierung des Python-Quellcodes verwenden wir xref:./engineering_guidlines.adoc[BlackLinter].
+
+Durch die Kombination lokaler und serverseitiger Prüfungen werden Fehler frühzeitig erkannt und unabhängig von der lokalen Entwicklerkonfiguration überprüft.
+
+| *Alternativen*
+| *Podman:* Aufgrund der bereits bestehenden Docker-Infrastruktur würde ein Wechsel zusätzlichen Integrationsaufwand verursachen.
+
+| *Konsequenzen*
+a|
+Positive Konsequenzen:
+
+* Standardisierte und reproduzierbare Testumgebungen
+* Einheitliche Codeformatierung
+* Frühzeitige Erkennung von Fehlern
+* Schnellere Rückmeldung an Entwickler
+* Reduzierung des manuellen Aufwands bei Code-Reviews
+* Unabhängigkeit von lokalen Entwicklungsumgebungen bei serverseitigen Prüfungen
+
+Negative Konsequenzen und Risiken:
+
+* Zusätzlicher initialer Konfigurationsaufwand
+* Wartung der Git Hooks und CI-Workflows erforderlich
+* Zusätzlicher Ressourcenbedarf durch Docker-Builds und automatisierte Tests
+* Abhängigkeit von GitHub Actions
+* Lokale Git Hooks können deaktiviert oder umgangen werden
+
+*Entwickler müssen die bereitgestellten Git Hooks lokal aktivieren.*
+|===
+
+
 == Risiken & technische Schulden
 
 _Dieser Abschnitt dokumentiert bekannte technische Risiken und bewusst eingegangene
