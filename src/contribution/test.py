@@ -1,12 +1,17 @@
 from datetime import date
+import datetime
+from django.utils import timezone
 
 from django.test import TestCase
 from django.urls import reverse
 
 from events.models import Event
-from authentication.models import Address, CustomUserContributer, CustomUserOrganizer
+from authentication.models import Address, CustomUserContributer, CustomUserOrganizer, User
 from contribution.models import Contribution
 from contribution.views import get_contributions_for_event
+
+from .models import Contribution
+from events.models import Event
 
 
 class ContributionTestMixin:
@@ -97,7 +102,59 @@ class GetContributionsForEventTests(ContributionTestMixin, TestCase):
         ergebnis = get_contributions_for_event(99999)
         self.assertFalse(ergebnis.exists())
 
+class QuestionModelTests(ContributionTestMixin, TestCase):
+    def create_test_organizer(self):
+        address = Address.objects.create(
+            country="Deutschland",
+            city="Berlin",
+            street="Teststraße",
+            houseNbr=1
+        )
 
+        user = User.objects.create_user(
+            username="testorganizer",
+            password="testpassword"
+        )
+
+        organizer = CustomUserOrganizer.objects.create(
+            user_ptr=user,
+            address=address,
+            telephone="0123456789"
+        )
+        return organizer
+
+
+    # Soll nicht anzeigen, was in der Vergangenheit liegt
+    def test_event_in_past(self):
+        """Gibt True zurück, wenn die Veranstaltung vorbei ist"""
+        past_date= (timezone.now()- datetime.timedelta(days=1)).date()
+
+        past_event=Event.objects.create(
+            event_owner= self.create_test_organizer(),
+            title="Test event",
+            start_date=past_date-datetime.timedelta(days=1),
+            end_date=past_date,
+            location="Test Ort"
+        )
+        result = past_event.end_date < timezone.now().date()
+        self.assertTrue(result)
+
+    # Soll anzeigen, was noch ist
+    def test_is_in_future(self):
+        """Gibt True zurück, wenn die Veranstaltung ab Heute ist."""
+        future_date= (timezone.now() + datetime.timedelta(days=2)).date()
+        future_event=Event.objects.create(
+            event_owner=self.create_test_organizer(),
+            title="Test event",
+            start_date=future_date,
+            end_date=future_date+datetime.timedelta(days=1),
+            location="Test Ort"
+        )
+        result = future_event.end_date >= timezone.now().date()
+        self.assertTrue(result)
+
+# Create your tests here.
+# Create your tests here.
 class EventContributionsViewTests(ContributionTestMixin, TestCase):
 
     def setUp(self):

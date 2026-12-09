@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 from events.models import Event
 from authentication.models import CustomUserContributer
 
@@ -13,7 +14,7 @@ class Contribution(models.Model):
 
     fk_event = models.ForeignKey(Event, on_delete=models.CASCADE)
     fk_contributor = models.ForeignKey(CustomUserContributer, on_delete=models.CASCADE)
-    accepted = models.BooleanField()
+    accepted = models.BooleanField(default=False)
     duration_requested = models.PositiveIntegerField()
     description = models.TextField(max_length=400)
     requirements = models.TextField(max_length=400)
