@@ -6,10 +6,14 @@ from authentication.decorators import (
     check_if_organizer_or_contributer,
     check_if_user_authneticated,
 )
-from authentication.models import CustomUserContributer, CustomUserOrganizer
+from authentication.models import CustomUserContributer, CustomUserOrganizer, User
 
 from .forms import EventForm, TimeslotFormSet
 from .models import Event
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @check_if_user_authneticated()
@@ -42,11 +46,17 @@ def event_create(request):
 
         if form_is_valid and formset_is_valid:
             with transaction.atomic():
+
+                is_new_event = event.pk is None
                 event = form.save(organizer=organizer)
+                if is_new_event:
+                    logger.info("%s | Saved new Event: %s", request.user.username, event.pk)
+                else:
+                    logger.info("%s | Edited Event: %s", request.user.username,event.pk)
                 timeslot_formset.instance = event
                 timeslot_formset.save()
             return redirect("events:events_your_events")
-
+        
     return render(
         request,
         "events/create.html",
@@ -125,6 +135,7 @@ def event_edit(request, id):
         if form_is_valid and formset_is_valid:
             with transaction.atomic():
                 form.save(organizer=organizer)
+                logger.info("%s | Edited Event: %s", request.user.username,event.pk)
                 timeslot_formset.save()
             return redirect("events:event_detail", id=event.id)
 
