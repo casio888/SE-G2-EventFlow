@@ -55,12 +55,11 @@ def event_application(request, event_id):
         if form.is_valid():
             try:
                 form.save(contributor)
+                messages.success(request, "Erfolgreich Eingereicht.")
             except ValueError:
                 form.add_error(None, "Einreicher muss existieren")
                 pass  # TODO Show error Message
-            # TODO show success message
-            # TODO redirect to contribution overview page instead of index
-            return redirect("base:index")
+            return redirect("event_list")
     else:
         form = ContributionForm(event=event)
 
