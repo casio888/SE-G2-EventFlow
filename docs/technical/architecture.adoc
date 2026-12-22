@@ -361,6 +361,13 @@ Uvicorn nutzt ASGI anstatt wsgi. Da es keine für uns relevanten Vorteile bringt
 
 | *Entscheidung*
 | Wir nutzen das durch Django supporteten Python-logging. Dieses führt zu keinen neuen abhängigkeiten und erspart uns Arbeit.
+Zu loggen ist: 
+* An und Abmeldung von User
+* Erstellen, Löschen, Bearbeitung eines Events
+* An/Abmeldung von einem Event
+* Annehmen/ Ablehnen der Einreichnungen/Contributions. 
+
+Dabei ist jeweils zu loggen, wer, wann und was gemacht wurde. Allerdings halten wir das recht knapp und loggen ausschließlich, dass etwas gemacht wurde, keinen vor/nach vergleich der Daten.
 
 | *Alternativen*
 | Eigenes Logging schreiben. 
