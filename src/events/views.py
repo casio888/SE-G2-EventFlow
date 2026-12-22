@@ -166,7 +166,7 @@ def event_agenda(request, id):
                     f"timeslot_{contribution.pk}"
                 ]
                 contribution.save(update_fields=["fk_assigned_timeslot"])
-        return redirect("event_agenda", id=event.pk)
+        return redirect("events:event_agenda", id=event.pk)
 
     timeslot_lookup = {str(timeslot.pk): timeslot for timeslot in timeslots}
     assigned_by_timeslot = {timeslot.pk: [] for timeslot in timeslots}
