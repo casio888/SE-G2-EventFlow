@@ -346,6 +346,38 @@ Uvicorn nutzt ASGI anstatt wsgi. Da es keine für uns relevanten Vorteile bringt
 | Trennung von Reverse Proxy und Anwendungsserver (wsgi). Keine Unterstürtzung von Async und WebSockets (wsgi anstatt asgi)
 |===
 
+=== ADR-007: Logging
+
+[cols="1,3"]
+|===
+| *Status*
+| Akzeptiert
+
+| *Datum*
+| 22.12.2026
+
+| *Kontext*
+| Wir brauchen eine Möglichkeit bestimmte tätigkeiten des Nutzers zu loggen, da ansonsten nicht nachvollzogen werden kann, wenn etwas schief geht.
+
+| *Entscheidung*
+| Wir nutzen das durch Django supporteten Python-logging. Dieses führt zu keinen neuen abhängigkeiten und erspart uns Arbeit.
+Zu loggen ist: 
+* An und Abmeldung von User
+* Erstellen, Löschen, Bearbeitung eines Events
+* An/Abmeldung von einem Event
+* Annehmen/ Ablehnen der Einreichnungen/Contributions. 
+
+Dabei ist jeweils zu loggen, wer, wann und was gemacht wurde. Allerdings halten wir das recht knapp und loggen ausschließlich, dass etwas gemacht wurde, keinen vor/nach vergleich der Daten.
+
+| *Alternativen*
+| Eigenes Logging schreiben. 
+Sorgt für mehr Arbeit und kann schneller für Probleme Sorgen.
+
+
+| *Konsequenzen*
+| Wir müssen eine Datei schützen, da diese Sensieble Daten beinhaltet.
+|===
+
 == Risiken & technische Schulden
 
 _Dieser Abschnitt dokumentiert bekannte technische Risiken und bewusst eingegangene
