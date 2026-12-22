@@ -149,6 +149,41 @@ class EventForm(forms.ModelForm):
         return event
 
 
+class EventAgendaForm(forms.Form):
+    """Assign each accepted contribution to at most one event timeslot."""
+
+    def __init__(self, *args, contributions, timeslots, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for contribution in contributions:
+            field_name = f"timeslot_{contribution.pk}"
+            self.fields[field_name] = forms.ModelChoiceField(
+                queryset=timeslots,
+                required=False,
+                empty_label="Nicht zugeordnet",
+                label=f"Zeitslot für {contribution.fk_contributor.username}",
+                widget=forms.Select(
+                    attrs={
+                        "class": "form-select form-select-sm agenda-timeslot-select",
+                        "data-agenda-assignment": "",
+                        "data-contribution-id": str(contribution.pk),
+                    }
+                ),
+            )
+            self.initial[field_name] = contribution.fk_assigned_timeslot_id
+
+    def clean(self):
+        cleaned_data = super().clean()
+        assigned_timeslots = [
+            timeslot.pk for timeslot in cleaned_data.values() if timeslot is not None
+        ]
+        if len(assigned_timeslots) != len(set(assigned_timeslots)):
+            raise forms.ValidationError(
+                "Jedem Zeitslot darf höchstens ein Beitrag zugeordnet werden."
+            )
+        return cleaned_data
+
+
 TimeslotFormSet = inlineformset_factory(
     Event,
     Timeslot,

@@ -112,6 +112,7 @@ class ContributionFormTests(TestCase):
     def test_error_on_duplicate_contribution(self):
         Contribution.objects.create(
             fk_event=self.event,
+            fk_assigned_timeslot=None,
             fk_contributor=self.contributor,
             accepted=False,
             duration_requested=45,

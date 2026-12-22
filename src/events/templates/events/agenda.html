@@ -1,0 +1,135 @@
+{% extends "base_leftside.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/event-agenda.css' %}">
+<script src="{% static 'js/event-agenda.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Agenda planen</h1>
+            <p class="text-muted mb-0">{{ event.title }}</p>
+        </div>
+        <a href="{% url 'events:event_detail' event.id %}" class="btn btn-outline-secondary">
+            Zur Veranstaltung
+        </a>
+    </div>
+
+    <form method="post" id="event-agenda-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-4">
+            <section class="col-12 col-xl-6" aria-labelledby="agenda-timeslots-heading">
+                <h2 class="h4 mb-3" id="agenda-timeslots-heading">Zeitslots</h2>
+                <div class="agenda-table-scroll">
+                    <table class="table table-bordered align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Zeit</th>
+                                <th scope="col">Kategorie</th>
+                                <th scope="col">Zugeordneter Beitrag</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in agenda_timeslots %}
+                                <tr>
+                                    <td class="text-nowrap">
+                                        {{ row.timeslot.start|time:"H:i" }}–{{ row.timeslot.end|time:"H:i" }}
+                                    </td>
+                                    <td>{{ row.timeslot.category }}</td>
+                                    <td class="agenda-slot-dropzone"
+                                        data-timeslot-dropzone="{{ row.timeslot.pk }}"
+                                        data-timeslot-label="{{ row.timeslot.start|time:'H:i' }}–{{ row.timeslot.end|time:'H:i' }}">
+                                        <span data-slot-status>
+                                            {% if row.assigned_contributions %}
+                                                {% for contribution in row.assigned_contributions %}
+                                                    {{ contribution.fk_contributor.username }}{% if not forloop.last %}, {% endif %}
+                                                {% endfor %}
+                                            {% else %}
+                                                Beitrag hier ablegen
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        Für diese Veranstaltung gibt es noch keine Zeitslots.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="col-12 col-xl-6" aria-labelledby="agenda-contributions-heading">
+                <h2 class="h4 mb-3" id="agenda-contributions-heading">Angenommene Beiträge</h2>
+                <div class="agenda-unassigned-dropzone mb-2"
+                     data-unassigned-dropzone>
+                    Beitrag hier ablegen, um die Zuordnung zu entfernen
+                </div>
+                <div class="agenda-table-scroll">
+                    <table class="table table-bordered align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Beitrag</th>
+                                <th scope="col">Gewünschte Dauer</th>
+                                <th scope="col">Zuordnung</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in contribution_rows %}
+                                <tr class="agenda-contribution-row"
+                                    draggable="true"
+                                    data-contribution-id="{{ row.contribution.pk }}">
+                                    <td>
+                                        <strong data-contribution-name>
+                                            {{ row.contribution.fk_contributor.username }}
+                                        </strong>
+                                        <div class="small text-muted">{{ row.contribution.description }}</div>
+                                    </td>
+                                    <td>{{ row.contribution.duration_requested }} min</td>
+                                    <td>
+                                        <span data-assignment-label>
+                                            {% if row.timeslot_label %}
+                                                {{ row.timeslot_label }}
+                                            {% else %}
+                                                Nicht zugeordnet
+                                            {% endif %}
+                                        </span>
+                                        <label class="visually-hidden"
+                                               for="{{ row.field.id_for_label }}">
+                                            {{ row.field.label }}
+                                        </label>
+                                        {{ row.field }}
+                                        {% if row.field.errors %}
+                                            <div class="small text-danger">{{ row.field.errors }}</div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        Es gibt noch keine angenommenen Beiträge.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <p id="agenda-feedback" class="small mt-3 mb-0" role="status" aria-live="polite"></p>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-primary">Zuordnungen speichern</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
